@@ -34,15 +34,18 @@ const add = (файл: string, до: number, после: number) =>
 async function build() {
   report.length = 0;
   names.clear();
+  
+  // Очищаем dist и создаем базовые папки
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, "images"), { recursive: true });
+  await fs.mkdir(path.join(DIST, "fonts"), { recursive: true });
 
-  // 1. Картинки: копирование + сжатие + хеш в имени
+  // 1. Картинки и видео: копирование + сжатие + хеш в имени
   let imageFiles: string[] = [];
   try {
     imageFiles = await fs.readdir(path.join(SRC, "images"));
   } catch {
-    console.log("Папка src/images не найдена, картинки пропущены");
+    console.log("Папка src/images не найдена, файлы пропущены");
   }
 
   for (const f of imageFiles) {
@@ -50,12 +53,14 @@ async function build() {
     const ext = path.extname(f).toLowerCase();
     let output: Buffer = input;
 
+    // Сжимаем только изображения
     if (ext === ".jpg" || ext === ".jpeg") {
       output = await sharp(input).jpeg({ quality: 80 }).toBuffer();
     } else if (ext === ".png") {
       output = await sharp(input).png({ compressionLevel: 9 }).toBuffer();
     }
-    if (output.length > input.length) output = input; // не раздуваем файл
+    
+    if (output.length > input.length) output = input; 
 
     const newName = hashed(f, output);
     await fs.writeFile(path.join(DIST, "images", newName), output);
@@ -63,7 +68,21 @@ async function build() {
     add(`images/${f}`, input.length, output.length);
   }
 
-  // 2. CSS
+  // 2. Копирование шрифтов (без хеширования, чтобы CSS их видел)
+  let fontFiles: string[] = [];
+  try {
+    fontFiles = await fs.readdir(path.join(SRC, "fonts"));
+  } catch {
+    console.log("Папка src/fonts не найдена, шрифты пропущены");
+  }
+
+  for (const f of fontFiles) {
+    const input = await fs.readFile(path.join(SRC, "fonts", f));
+    await fs.writeFile(path.join(DIST, "fonts", f), input);
+    add(`fonts/${f}`, input.length, input.length); 
+  }
+
+  // 3. CSS
   const cssRaw = replaceNames(
     await fs.readFile(path.join(SRC, "style.css"), "utf8")
   );
@@ -73,24 +92,33 @@ async function build() {
   names.set("style.css", cssName);
   add("style.css", Buffer.byteLength(cssRaw), Buffer.byteLength(css));
 
-  // 3. JS
-  const jsRaw = await fs.readFile(path.join(SRC, "script.js"), "utf8");
+  // 4. JS
+  let jsRaw = await fs.readFile(path.join(SRC, "script.js"), "utf8");
+  jsRaw = replaceNames(jsRaw); // Заменяем пути к картинкам, если они есть в JS
   const { code } = await transform(jsRaw, { minify: true });
   const jsName = hashed("script.js", code);
   await fs.writeFile(path.join(DIST, jsName), code);
   names.set("script.js", jsName);
   add("script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
 
-  // 4. HTML (последним, чтобы заменить все ссылки на новые имена)
-  const htmlRaw = await fs.readFile(path.join(SRC, "index.html"), "utf8");
-  const html = await minifyHtml(replaceNames(htmlRaw), {
-    collapseWhitespace: true,
-    removeComments: true,
-    minifyCSS: true,
-    minifyJS: true,
-  });
-  await fs.writeFile(path.join(DIST, "index.html"), html);
-  add("index.html", Buffer.byteLength(htmlRaw), Buffer.byteLength(html));
+  // 5. HTML (собираем обе страницы)
+  const htmlFiles = ["index.html", "portfolio.html"];
+  
+  for (const file of htmlFiles) {
+    try {
+      const htmlRaw = await fs.readFile(path.join(SRC, file), "utf8");
+      const html = await minifyHtml(replaceNames(htmlRaw), {
+        collapseWhitespace: true,
+        removeComments: true,
+        minifyCSS: true,
+        minifyJS: true,
+      });
+      await fs.writeFile(path.join(DIST, file), html);
+      add(file, Buffer.byteLength(htmlRaw), Buffer.byteLength(html));
+    } catch (e) {
+      console.log(`Файл ${file} не найден в src, пропускаем.`);
+    }
+  }
 
   // Отчёт до/после
   console.table(report);
