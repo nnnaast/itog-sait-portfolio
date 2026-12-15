@@ -1,5 +1,6 @@
 {
   "name": "portfolio",
+  "private": true,
   "version": "1.0.0",
   "description": "Сборка лендинга-портфолио",
   "type": "module",
