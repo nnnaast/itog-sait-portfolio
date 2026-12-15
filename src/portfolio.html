@@ -3,35 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дорофеева Анастасия — Портфолио</title>
-    <meta name="description" content="UI/UX дизайн и создание веб-сайтов на Tilda. Портфолио Дорофеевой Анастасии: веб-дизайн, 3D, графика.">
+    <title>Все работы — Дорофеева Анастасия</title>
+    <meta name="description" content="Все проекты Дорофеевой Анастасии: сайты на Tilda, веб-дизайн, портфолио.">
     
+    <meta property="og:title" content="Все работы — Дорофеева Анастасия">
+    <meta property="og:description" content="Список всех проектов и работ в портфолио.">
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="https://nnnaast.github.io/itog-sait-portfolio/portfolio.html">
+    <meta property="og:image" content="https://nnnaast.github.io/itog-sait-portfolio/images/images.webp">
+    <meta property="og:locale" content="ru_RU">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Дорофеева Анастасия",
+        "jobTitle": "UI/UX дизайнер, разработчик",
+        "url": "https://nnnaast.github.io/itog-sait-portfolio/portfolio.html",
+        "image": "https://nnnaast.github.io/itog-sait-portfolio/images/images.webp",
+        "description": "Список всех проектов и работ в портфолио.",
+        "sameAs": [
+          "https://vk.ru/dwypxxhsk",
+          "https://t.me/xjsib"
+        ]
+      }
+    }
+    </script>
+
+    <link rel="icon" href="images/ui/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/ui/apple-icon-180x180.webp">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/ui/favicon-32x32.webp">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/ui/favicon-16x16.webp">
+
     <link rel="stylesheet" href="style.css">
     
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
-    <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "url": "https://nnnaast.github.io/itog-sait-portfolio/portfolio.html",
-  "mainEntity": {
-    "@type": "Person",
-    "name": "Дорофеева Анастасия",
-    "url": "https://nnnaast.github.io/itog-sait-portfolio/portfolio.html",
-    "image": "https://nnnaast.github.io/itog-sait-portfolio/images/images.png",
-    "description": "Список всех проектов и работ в портфолио.",
-    "sameAs": "https://vk.ru/dwypxxhsk",
-    "jobTitle": "UI/UX дизайнер, разработчик"
-  }
-}
-</script> 
 </head>
 <body class="loaded">
 
@@ -54,7 +63,7 @@
 
     <header class="header">
         <a href="index.html" class="logo" aria-label="На главную">
-            <img src="images/логотип.png" alt="Логотип Анастасии Дорофеевой">
+            <img src="images/ui/логотип.webp" alt="Логотип Анастасии Дорофеевой">
         </a>
         <nav class="nav" id="nav" aria-label="Основное меню">
             <ul>
@@ -76,22 +85,21 @@
         
         <div class="works-grid" id="worksGrid">
             <a href="https://flowerparadisef.tilda.ws/" target="_blank" rel="noopener" class="work-card card">
-                <img src="images/site1.png" alt="Сайт цветочного магазина Flower Paradise">
+                <img src="images/site1.webp" alt="Сайт цветочного магазина Flower Paradise">
                 <div class="work-info"><h3>Flower Paradise</h3><p>Сайт цветочного магазина</p></div>
             </a>
             <a href="https://oge2024.tilda.ws/" target="_blank" rel="noopener" class="work-card card">
-                <img src="images/site2.png" alt="Учебный сайт ОГЭ 2024">
+                <img src="images/site2.webp" alt="Учебный сайт ОГЭ 2024">
                 <div class="work-info"><h3>ОГЭ 2024</h3><p>Учебный сайт</p></div>
             </a>
             <a href="https://adorofeevaa.tilda.ws/" target="_blank" rel="noopener" class="work-card card">
-                <img src="images/site3.png" alt="Сайт портфолио на Tilda">
+                <img src="images/site3.webp" alt="Сайт портфолио на Tilda">
                 <div class="work-info"><h3>Портфолио</h3><p>Личный сайт на Tilda</p></div>
             </a>
         </div>
 
         <div class="works-cta">
             <p>Есть идея для сайта?</p>
-            <!-- Ссылка ведет на якорь на главной -->
             <a href="index.html#contact" class="btn-blob">
                 <span>Обсудить проект</span>
                 <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8c3-4 6 4 10 0s7 4 10 0 5 2 9 0"/><path d="M24.5 3l6 5-6 5"/></svg>

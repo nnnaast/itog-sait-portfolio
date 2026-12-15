@@ -4,7 +4,7 @@
 
 @font-face {
     font-family: 'Ambidexter';
-    src: url('fonts/ambidexter_regular.otf') format('opentype');
+    src: url('fonts/ambidexter_regular.woff2') format('woff2');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -12,12 +12,11 @@
 
 @font-face {
     font-family: 'Manrope';
-    src: url('fonts/Manrope.ttf') format('truetype');
+    src: url('fonts/Manrope.woff2') format('woff2');
     font-weight: 300 800;
     font-style: normal;
     font-display: swap;
 }
-
 :root {
     --primary-red: #8b0000;
     --red-bright: #e0202e;

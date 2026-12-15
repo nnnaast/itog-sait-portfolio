@@ -11,7 +11,7 @@ const DIST = "dist";
 
 type Row = { файл: string; до: number; после: number };
 const report: Row[] = [];
-const names = new Map<string, string>(); // старое имя -> имя с хешем
+const names = new Map<string, string>();
 
 const hash = (data: Buffer | string) =>
   crypto.createHash("md5").update(data).digest("hex").slice(0, 8);
@@ -31,21 +31,35 @@ const replaceNames = (text: string) => {
 const add = (файл: string, до: number, после: number) =>
   report.push({ файл, до, после });
 
+async function walk(dir: string): Promise<string[]> {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  let files: string[] = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const sub = await walk(full);
+      files = files.concat(sub.map(f => path.join(entry.name, f)));
+    } else {
+      files.push(entry.name);
+    }
+  }
+  return files;
+}
+
 async function build() {
   report.length = 0;
   names.clear();
-  
-  // Очищаем dist и создаем базовые папки
+
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, "images"), { recursive: true });
   await fs.mkdir(path.join(DIST, "fonts"), { recursive: true });
 
-  // 1. Картинки и видео: копирование + сжатие + хеш в имени
+  // 1. Картинки: рекурсивно
   let imageFiles: string[] = [];
   try {
-    imageFiles = await fs.readdir(path.join(SRC, "images"));
+    imageFiles = await walk(path.join(SRC, "images"));
   } catch {
-    console.log("Папка src/images не найдена, файлы пропущены");
+    console.log("Папка src/images не найдена");
   }
 
   for (const f of imageFiles) {
@@ -53,33 +67,34 @@ async function build() {
     const ext = path.extname(f).toLowerCase();
     let output: Buffer = input;
 
-    // Сжимаем только изображения
     if (ext === ".jpg" || ext === ".jpeg") {
       output = await sharp(input).jpeg({ quality: 80 }).toBuffer();
     } else if (ext === ".png") {
       output = await sharp(input).png({ compressionLevel: 9 }).toBuffer();
     }
-    
-    if (output.length > input.length) output = input; 
+
+    if (output.length > input.length) output = input;
 
     const newName = hashed(f, output);
-    await fs.writeFile(path.join(DIST, "images", newName), output);
-    names.set(`images/${f}`, `images/${newName}`);
+    const outPath = path.join(DIST, "images", newName);
+    await fs.mkdir(path.dirname(outPath), { recursive: true });
+    await fs.writeFile(outPath, output);
+    names.set(`images/${f.replace(/\\/g, "/")}`, `images/${newName.replace(/\\/g, "/")}`);
     add(`images/${f}`, input.length, output.length);
   }
 
-  // 2. Копирование шрифтов (без хеширования, чтобы CSS их видел)
+  // 2. Шрифты
   let fontFiles: string[] = [];
   try {
     fontFiles = await fs.readdir(path.join(SRC, "fonts"));
   } catch {
-    console.log("Папка src/fonts не найдена, шрифты пропущены");
+    console.log("Папка src/fonts не найдена");
   }
 
   for (const f of fontFiles) {
     const input = await fs.readFile(path.join(SRC, "fonts", f));
     await fs.writeFile(path.join(DIST, "fonts", f), input);
-    add(`fonts/${f}`, input.length, input.length); 
+    add(`fonts/${f}`, input.length, input.length);
   }
 
   // 3. CSS
@@ -94,16 +109,15 @@ async function build() {
 
   // 4. JS
   let jsRaw = await fs.readFile(path.join(SRC, "script.js"), "utf8");
-  jsRaw = replaceNames(jsRaw); // Заменяем пути к картинкам, если они есть в JS
+  jsRaw = replaceNames(jsRaw);
   const { code } = await transform(jsRaw, { minify: true });
   const jsName = hashed("script.js", code);
   await fs.writeFile(path.join(DIST, jsName), code);
   names.set("script.js", jsName);
   add("script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
 
-  // 5. HTML (собираем обе страницы)
+  // 5. HTML
   const htmlFiles = ["index.html", "portfolio.html"];
-  
   for (const file of htmlFiles) {
     try {
       const htmlRaw = await fs.readFile(path.join(SRC, file), "utf8");
@@ -115,20 +129,18 @@ async function build() {
       });
       await fs.writeFile(path.join(DIST, file), html);
       add(file, Buffer.byteLength(htmlRaw), Buffer.byteLength(html));
-    } catch (e) {
-      console.log(`Файл ${file} не найден в src, пропускаем.`);
+    } catch {
+      console.log(`Файл ${file} не найден`);
     }
   }
 
-  // Отчёт до/после
   console.table(report);
 }
 
 await build();
 
-// Режим --watch: пересборка при изменении файлов в src
 if (process.argv.includes("--watch")) {
-  console.log("Слежу за папкой src ... (остановить: Ctrl+C)");
+  console.log("Слежу за папкой src ...");
   let timer: NodeJS.Timeout;
   watch(SRC, { recursive: true }, () => {
     clearTimeout(timer);
