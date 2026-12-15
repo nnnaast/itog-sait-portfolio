@@ -157,6 +157,7 @@ p { text-wrap: pretty; }
 .hero-image-new img { width: 100%; max-width: 500px; height: auto; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); object-fit: cover; }
 
 /* --- БЕГУЩАЯ СТРОКА (БЕЛЫЕ КРАЯ) --- */
+/* --- БЕГУЩАЯ СТРОКА (НА ВСЮ ШИРИНУ, УСКОРЕННАЯ) --- */
 .marquee-separator {
     position: relative;
     width: 100%;
@@ -174,7 +175,7 @@ p { text-wrap: pretty; }
     display: flex; 
     gap: 30px; 
     white-space: nowrap;
-    animation: marquee 20s linear infinite; 
+    animation: marquee 8s linear infinite; /* Ускорили до 8 секунд */
     width: max-content;
 }
 .marquee-group {
@@ -183,7 +184,7 @@ p { text-wrap: pretty; }
 }
 @keyframes marquee {
     0% { transform: translateX(0); }
-    100% { transform: translateX(-33.333%); }
+    100% { transform: translateX(-33.333%); } /* Сдвиг на одну группу */
 }
 
 /* Секции */
