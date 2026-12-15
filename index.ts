@@ -97,6 +97,20 @@ async function build() {
     add(`fonts/${f}`, input.length, input.length);
   }
 
+    // 2.5. Копирование локальных JS-библиотек (gsap, ScrollTrigger)
+  await fs.mkdir(path.join(DIST, "js"), { recursive: true });
+  let jsFiles: string[] = [];
+  try {
+    jsFiles = await fs.readdir(path.join(SRC, "js"));
+  } catch {
+    console.log("Папка src/js не найдена");
+  }
+  for (const f of jsFiles) {
+    const input = await fs.readFile(path.join(SRC, "js", f));
+    await fs.writeFile(path.join(DIST, "js", f), input);
+    add(`js/${f}`, input.length, input.length);
+  }
+
   // 3. CSS
   const cssRaw = replaceNames(
     await fs.readFile(path.join(SRC, "style.css"), "utf8")
