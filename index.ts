@@ -59,7 +59,7 @@ async function build() {
   await fs.mkdir(path.join(DIST, "css"), { recursive: true });
   await fs.mkdir(path.join(DIST, "js"), { recursive: true });
 
-  // 1. Картинки
+  // 1. Картинки (БЕЗ ХЕШЕЙ)
   let imageFiles: string[] = [];
   try {
     imageFiles = await walk(path.join(SRC, "images"));
@@ -75,11 +75,9 @@ async function build() {
       output = await sharp(input).png({ compressionLevel: 9 }).toBuffer();
     }
     if (output.length > input.length) output = input;
-    const newName = hashed(f, output);
-    const outPath = path.join(DIST, "images", newName);
+    const outPath = path.join(DIST, "images", f);
     await fs.mkdir(path.dirname(outPath), { recursive: true });
     await fs.writeFile(outPath, output);
-    names.set(`images/${f.replace(/\\/g, "/")}`, `images/${newName.replace(/\\/g, "/")}`);
     add(`images/${f}`, input.length, output.length);
   }
 
