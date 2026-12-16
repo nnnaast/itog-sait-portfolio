@@ -7,7 +7,7 @@ import { transform } from "esbuild";
 import sharp from "sharp";
 
 const SRC = "src";
-const DIST = "build"; // <-- ТУТ МЕНЯЕМ НА "build"!
+const DIST = "build";
 
 type Row = { файл: string; до: number; после: number };
 const report: Row[] = [];
@@ -23,7 +23,10 @@ const hashed = (file: string, data: Buffer | string) => {
 
 const replaceNames = (text: string) => {
   for (const [oldName, newName] of names) {
+    const oldNorm = oldName.replace(/\\/g, "/");
+    const newNorm = newName.replace(/\\/g, "/");
     text = text.split(oldName).join(newName);
+    text = text.split(oldNorm).join(newNorm);
   }
   return text;
 };
