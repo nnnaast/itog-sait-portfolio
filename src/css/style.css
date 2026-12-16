@@ -4,7 +4,7 @@
 
 @font-face {
     font-family: 'Ambidexter';
-    src: url('fonts/ambidexter_regular.woff2') format('woff2');
+    src: url('../fonts/ambidexter_regular.woff2') format('woff2');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -12,7 +12,7 @@
 
 @font-face {
     font-family: 'Manrope';
-    src: url('fonts/Manrope.woff2') format('woff2');
+    src: url('../fonts/Manrope.woff2') format('woff2');
     font-weight: 300 800;
     font-style: normal;
     font-display: swap;
@@ -156,8 +156,7 @@ p { text-wrap: pretty; }
 .hero-image-new { flex: 1; display: flex; justify-content: flex-end; z-index: 2; }
 .hero-image-new img { width: 100%; max-width: 500px; height: auto; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); object-fit: cover; }
 
-/* --- БЕГУЩАЯ СТРОКА (БЕЛЫЕ КРАЯ) --- */
-/* --- БЕГУЩАЯ СТРОКА (НА ВСЮ ШИРИНУ, УСКОРЕННАЯ) --- */
+/* --- БЕГУЩАЯ СТРОКА --- */
 .marquee-separator {
     position: relative;
     width: 100%;
@@ -175,7 +174,7 @@ p { text-wrap: pretty; }
     display: flex; 
     gap: 30px; 
     white-space: nowrap;
-    animation: marquee 8s linear infinite; /* Ускорили до 8 секунд */
+    animation: marquee 8s linear infinite; 
     width: max-content;
 }
 .marquee-group {
@@ -184,7 +183,7 @@ p { text-wrap: pretty; }
 }
 @keyframes marquee {
     0% { transform: translateX(0); }
-    100% { transform: translateX(-33.333%); } /* Сдвиг на одну группу */
+    100% { transform: translateX(-25%); }
 }
 
 /* Секции */
@@ -197,7 +196,7 @@ p { text-wrap: pretty; }
 }
 
 /* Обо мне */
-.about { background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('images/фон 1.webp'); background-size: cover; background-position: center; background-attachment: fixed; }
+.about { background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('../images/фон 1.webp'); background-size: cover; background-position: center; background-attachment: fixed; }
 .about-text h3 { font-size: var(--fs-h3); line-height: 1.2; color: var(--cream); margin-bottom: 1.25rem; max-width: 36rem; }
 .about-text p { font-size: var(--fs-base); max-width: 40rem; opacity: 0.92; }
 
@@ -227,7 +226,7 @@ p { text-wrap: pretty; }
 .btn-blob:hover svg, .btn-blob:focus-visible svg { transform: translateX(6px); }
 
 /* Почему я */
-.why { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/фон 2.webp'); background-size: cover; background-position: center; background-attachment: fixed; }
+.why { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('../images/фон 2.webp'); background-size: cover; background-position: center; background-attachment: fixed; }
 .why-desc { max-width: 46rem; font-size: var(--fs-base); margin-bottom: 3.25rem; }
 .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2.25rem 1.75rem; text-align: center; }
 .feature-icon { width: 76px; height: 76px; margin: 0 auto 1.1rem; display: grid; place-items: center; color: var(--cream); background: rgba(139, 0, 0, 0.55); border: 1px solid rgba(224, 32, 46, 0.65); border-radius: var(--blob-a); transition: border-radius 0.8s ease, transform 0.5s cubic-bezier(.3,1.5,.5,1), background 0.3s; }
@@ -262,8 +261,8 @@ p { text-wrap: pretty; }
 .blob-left-bright { top: 10%; left: -100px; width: min(600px, 70vw); opacity: 1; filter: drop-shadow(0 0 20px rgba(224, 32, 46, 0.8)); }
 
 /* Страница Все работы */
-.page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/фон 3.webp') center / cover no-repeat; filter: blur(5px); transform: scale(1.05); }
-.page-line { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('images/линия 1.webp') center / contain no-repeat; opacity: 0.15; }
+.page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('../images/фон 3.webp') center / cover no-repeat; filter: blur(5px); transform: scale(1.05); }
+.page-line { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('../images/линия 1.webp') center / contain no-repeat; opacity: 0.15; }
 .page-header { padding: 130px 0 2.5rem; text-align: center; position: relative; z-index: 2; }
 .back-btn { display: inline-block; margin-bottom: 2rem; color: #fff; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-underline-offset: 0.4em; text-decoration-thickness: 1px; transition: color 0.3s; }
 .back-btn:hover { color: var(--leaf); text-decoration: underline wavy; }

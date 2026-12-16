@@ -11,25 +11,6 @@ const DIST = "build";
 
 type Row = { файл: string; до: number; после: number };
 const report: Row[] = [];
-const names = new Map<string, string>();
-
-const hash = (data: Buffer | string) =>
-  crypto.createHash("md5").update(data).digest("hex").slice(0, 8);
-
-const hashed = (file: string, data: Buffer | string) => {
-  const { name, ext } = path.parse(file);
-  return `${name}.${hash(data)}${ext}`;
-};
-
-const replaceNames = (text: string) => {
-  for (const [oldName, newName] of names) {
-    const oldNorm = oldName.replace(/\\/g, "/");
-    const newNorm = newName.replace(/\\/g, "/");
-    text = text.split(oldName).join(newName);
-    text = text.split(oldNorm).join(newNorm);
-  }
-  return text;
-};
 
 const add = (файл: string, до: number, после: number) =>
   report.push({ файл, до, после });
@@ -51,7 +32,6 @@ async function walk(dir: string): Promise<string[]> {
 
 async function build() {
   report.length = 0;
-  names.clear();
 
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, "images"), { recursive: true });
@@ -59,7 +39,7 @@ async function build() {
   await fs.mkdir(path.join(DIST, "css"), { recursive: true });
   await fs.mkdir(path.join(DIST, "js"), { recursive: true });
 
-  // 1. Картинки (БЕЗ ХЕШЕЙ, с сохранением структуры папок)
+  // 1. Картинки (без хешей, с сохранением подпапок)
   let imageFiles: string[] = [];
   try {
     imageFiles = await walk(path.join(SRC, "images"));
@@ -90,7 +70,7 @@ async function build() {
     add(`fonts/${f}`, input.length, input.length);
   }
 
-  // 2.5. Локальные JS-библиотеки (gsap, ScrollTrigger)
+  // 2.5. JS-библиотеки
   let jsLibFiles: string[] = [];
   try { jsLibFiles = await fs.readdir(path.join(SRC, "js")); } catch {}
   for (const f of jsLibFiles) {
@@ -100,20 +80,19 @@ async function build() {
     add(`js/${f}`, input.length, input.length);
   }
 
-  // 3. CSS (два файла, БЕЗ ХЕШЕЙ для простоты)
+  // 3. CSS (два файла, без хешей)
   const cssFiles = ["reset.css", "style.css"];
   for (const file of cssFiles) {
     try {
-      const cssRaw = replaceNames(await fs.readFile(path.join(SRC, "css", file), "utf8"));
+      const cssRaw = await fs.readFile(path.join(SRC, "css", file), "utf8");
       const css = new CleanCSS().minify(cssRaw).styles;
       await fs.writeFile(path.join(DIST, "css", file), css);
       add(`css/${file}`, Buffer.byteLength(cssRaw), Buffer.byteLength(css));
     } catch { console.log(`Файл css/${file} не найден`); }
   }
 
-  // 4. script.js (БЕЗ ХЕША)
+  // 4. script.js (без хеша)
   let jsRaw = await fs.readFile(path.join(SRC, "js", "script.js"), "utf8");
-  jsRaw = replaceNames(jsRaw);
   const { code } = await transform(jsRaw, { minify: true });
   await fs.writeFile(path.join(DIST, "js", "script.js"), code);
   add("js/script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
@@ -123,7 +102,7 @@ async function build() {
   for (const file of htmlFiles) {
     try {
       const htmlRaw = await fs.readFile(path.join(SRC, file), "utf8");
-      const html = await minifyHtml(replaceNames(htmlRaw), {
+      const html = await minifyHtml(htmlRaw, {
         collapseWhitespace: true,
         removeComments: true,
         minifyCSS: true,
