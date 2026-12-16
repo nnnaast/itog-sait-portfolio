@@ -59,7 +59,7 @@ async function build() {
   await fs.mkdir(path.join(DIST, "css"), { recursive: true });
   await fs.mkdir(path.join(DIST, "js"), { recursive: true });
 
-  // 1. Картинки (БЕЗ ХЕШЕЙ)
+  // 1. Картинки (БЕЗ ХЕШЕЙ, с сохранением структуры папок)
   let imageFiles: string[] = [];
   try {
     imageFiles = await walk(path.join(SRC, "images"));
@@ -100,26 +100,22 @@ async function build() {
     add(`js/${f}`, input.length, input.length);
   }
 
-  // 3. CSS (два файла)
+  // 3. CSS (два файла, БЕЗ ХЕШЕЙ для простоты)
   const cssFiles = ["reset.css", "style.css"];
   for (const file of cssFiles) {
     try {
       const cssRaw = replaceNames(await fs.readFile(path.join(SRC, "css", file), "utf8"));
       const css = new CleanCSS().minify(cssRaw).styles;
-      const cssName = hashed(file, css);
-      await fs.writeFile(path.join(DIST, "css", cssName), css);
-      names.set(`css/${file}`, `css/${cssName}`);
+      await fs.writeFile(path.join(DIST, "css", file), css);
       add(`css/${file}`, Buffer.byteLength(cssRaw), Buffer.byteLength(css));
     } catch { console.log(`Файл css/${file} не найден`); }
   }
 
-  // 4. script.js
+  // 4. script.js (БЕЗ ХЕША)
   let jsRaw = await fs.readFile(path.join(SRC, "js", "script.js"), "utf8");
   jsRaw = replaceNames(jsRaw);
   const { code } = await transform(jsRaw, { minify: true });
-  const jsName = hashed("script.js", code);
-  await fs.writeFile(path.join(DIST, "js", jsName), code);
-  names.set("js/script.js", `js/${jsName}`);
+  await fs.writeFile(path.join(DIST, "js", "script.js"), code);
   add("js/script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
 
   // 5. HTML
