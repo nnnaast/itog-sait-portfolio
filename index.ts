@@ -7,7 +7,7 @@ import { transform } from "esbuild";
 import sharp from "sharp";
 
 const SRC = "src";
-const DIST = "dist";
+const DIST = "build";
 
 type Row = { файл: string; до: number; после: number };
 const report: Row[] = [];
