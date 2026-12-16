@@ -7,7 +7,7 @@ import { transform } from "esbuild";
 import sharp from "sharp";
 
 const SRC = "src";
-const DIST = "build";
+const DIST = "build"; // <-- ТУТ МЕНЯЕМ НА "build"!
 
 type Row = { файл: string; до: number; после: number };
 const report: Row[] = [];
@@ -53,28 +53,25 @@ async function build() {
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, "images"), { recursive: true });
   await fs.mkdir(path.join(DIST, "fonts"), { recursive: true });
+  await fs.mkdir(path.join(DIST, "css"), { recursive: true });
+  await fs.mkdir(path.join(DIST, "js"), { recursive: true });
 
-  // 1. Картинки: рекурсивно
+  // 1. Картинки
   let imageFiles: string[] = [];
   try {
     imageFiles = await walk(path.join(SRC, "images"));
-  } catch {
-    console.log("Папка src/images не найдена");
-  }
+  } catch { console.log("Папка src/images не найдена"); }
 
   for (const f of imageFiles) {
     const input = await fs.readFile(path.join(SRC, "images", f));
     const ext = path.extname(f).toLowerCase();
     let output: Buffer = input;
-
     if (ext === ".jpg" || ext === ".jpeg") {
       output = await sharp(input).jpeg({ quality: 80 }).toBuffer();
     } else if (ext === ".png") {
       output = await sharp(input).png({ compressionLevel: 9 }).toBuffer();
     }
-
     if (output.length > input.length) output = input;
-
     const newName = hashed(f, output);
     const outPath = path.join(DIST, "images", newName);
     await fs.mkdir(path.dirname(outPath), { recursive: true });
@@ -85,50 +82,44 @@ async function build() {
 
   // 2. Шрифты
   let fontFiles: string[] = [];
-  try {
-    fontFiles = await fs.readdir(path.join(SRC, "fonts"));
-  } catch {
-    console.log("Папка src/fonts не найдена");
-  }
-
+  try { fontFiles = await fs.readdir(path.join(SRC, "fonts")); } catch {}
   for (const f of fontFiles) {
     const input = await fs.readFile(path.join(SRC, "fonts", f));
     await fs.writeFile(path.join(DIST, "fonts", f), input);
     add(`fonts/${f}`, input.length, input.length);
   }
 
-    // 2.5. Копирование локальных JS-библиотек (gsap, ScrollTrigger)
-  await fs.mkdir(path.join(DIST, "js"), { recursive: true });
-  let jsFiles: string[] = [];
-  try {
-    jsFiles = await fs.readdir(path.join(SRC, "js"));
-  } catch {
-    console.log("Папка src/js не найдена");
-  }
-  for (const f of jsFiles) {
+  // 2.5. Локальные JS-библиотеки (gsap, ScrollTrigger)
+  let jsLibFiles: string[] = [];
+  try { jsLibFiles = await fs.readdir(path.join(SRC, "js")); } catch {}
+  for (const f of jsLibFiles) {
+    if (f === "script.js") continue;
     const input = await fs.readFile(path.join(SRC, "js", f));
     await fs.writeFile(path.join(DIST, "js", f), input);
     add(`js/${f}`, input.length, input.length);
   }
 
-  // 3. CSS
-  const cssRaw = replaceNames(
-    await fs.readFile(path.join(SRC, "style.css"), "utf8")
-  );
-  const css = new CleanCSS().minify(cssRaw).styles;
-  const cssName = hashed("style.css", css);
-  await fs.writeFile(path.join(DIST, cssName), css);
-  names.set("style.css", cssName);
-  add("style.css", Buffer.byteLength(cssRaw), Buffer.byteLength(css));
+  // 3. CSS (два файла)
+  const cssFiles = ["reset.css", "style.css"];
+  for (const file of cssFiles) {
+    try {
+      const cssRaw = replaceNames(await fs.readFile(path.join(SRC, "css", file), "utf8"));
+      const css = new CleanCSS().minify(cssRaw).styles;
+      const cssName = hashed(file, css);
+      await fs.writeFile(path.join(DIST, "css", cssName), css);
+      names.set(`css/${file}`, `css/${cssName}`);
+      add(`css/${file}`, Buffer.byteLength(cssRaw), Buffer.byteLength(css));
+    } catch { console.log(`Файл css/${file} не найден`); }
+  }
 
-  // 4. JS
-  let jsRaw = await fs.readFile(path.join(SRC, "script.js"), "utf8");
+  // 4. script.js
+  let jsRaw = await fs.readFile(path.join(SRC, "js", "script.js"), "utf8");
   jsRaw = replaceNames(jsRaw);
   const { code } = await transform(jsRaw, { minify: true });
   const jsName = hashed("script.js", code);
-  await fs.writeFile(path.join(DIST, jsName), code);
-  names.set("script.js", jsName);
-  add("script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
+  await fs.writeFile(path.join(DIST, "js", jsName), code);
+  names.set("js/script.js", `js/${jsName}`);
+  add("js/script.js", Buffer.byteLength(jsRaw), Buffer.byteLength(code));
 
   // 5. HTML
   const htmlFiles = ["index.html", "portfolio.html"];
@@ -143,9 +134,7 @@ async function build() {
       });
       await fs.writeFile(path.join(DIST, file), html);
       add(file, Buffer.byteLength(htmlRaw), Buffer.byteLength(html));
-    } catch {
-      console.log(`Файл ${file} не найден`);
-    }
+    } catch { console.log(`Файл ${file} не найден`); }
   }
 
   console.table(report);
