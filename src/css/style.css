@@ -416,3 +416,4 @@ p { text-wrap: pretty; }
         bottom: -60px;
     }
 }
+@media (max-width:950px){.blob-left-bright{top:auto;bottom:-60px}}
