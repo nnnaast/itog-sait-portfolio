@@ -409,10 +409,18 @@ p { text-wrap: pretty; }
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     .work-card { opacity: 1; transform: none; }
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> c6cc2ae0c9776d9c45247690de935cc7cb6b61fe
 @media (max-width: 950px) {
     .blob-left-bright {
         top: auto;
         bottom: -60px;
     }
 }
+<<<<<<< HEAD
 @media (max-width:950px){.blob-left-bright{top:auto;bottom:-60px}}
+=======
+@media (max-width:950px){.blob-left-bright{top:auto;bottom:-60px}}
+>>>>>>> c6cc2ae0c9776d9c45247690de935cc7cb6b61fe
