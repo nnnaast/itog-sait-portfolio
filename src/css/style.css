@@ -409,3 +409,10 @@ p { text-wrap: pretty; }
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     .work-card { opacity: 1; transform: none; }
 }
+
+@media (max-width: 950px) {
+    .blob-left-bright {
+        top: auto;
+        bottom: -60px;
+    }
+}
